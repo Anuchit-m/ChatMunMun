@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "ChatMunMun",
+    "slug": "ChatMunMun",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/chatmunmun.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/chatmunmun.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/chatmunmun.png",
+        "backgroundColor": "#ffffff"
+      },
+      "edgeToEdgeEnabled": true,
+      "package": "com.anuchit_0022.ChatMunMun"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "7ac06f4d-de3d-4d74-8e56-9d6e01d1388f"
+      }
+    }
+  }
+}
