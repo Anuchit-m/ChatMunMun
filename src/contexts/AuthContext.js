@@ -1,3 +1,4 @@
+import logger from '../utils/logger';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { 
   signInWithEmailAndPassword,
@@ -6,8 +7,10 @@ import {
   onAuthStateChanged 
 } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
-import { auth, db } from '../config/firebaseConfig';
-import { listenToUserProfile} from '../services/userService'; // Import userService
+import { auth, db } from '../../config/firebaseConfig';
+import { listenToUserProfile} from '../services/userService';
+import { setUserOnline, setUserOffline } from '../services/presenceService';
+import { AppState } from 'react-native';
 
 // Create Auth Context
 const AuthContext = createContext({});
@@ -37,11 +40,11 @@ export const AuthProvider = ({ children }) => {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
       
-      console.log('Login successful:', user.uid);
+      logger.log('Login successful:', user.uid);
       return { success: true, user };
       
     } catch (error) {
-      console.error('Login error:', error);
+      logger.error('Login error:', error);
       setError(error.message);
       return { success: false, error: error.message };
     } finally {
@@ -59,7 +62,7 @@ export const AuthProvider = ({ children }) => {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
       
-      console.log('User created in Auth:', user.uid);
+      logger.log('User created in Auth:', user.uid);
       
       // Create user profile document in Firestore
       try {
@@ -72,17 +75,17 @@ export const AuthProvider = ({ children }) => {
           createdAt: new Date().toISOString(),
           lastUsernameChange: new Date().toISOString(),
         });
-        console.log('User profile created in Firestore');
+        logger.log('User profile created in Firestore');
       } catch (firestoreError) {
-        console.warn('Firestore write failed, but user account created:', firestoreError);
+        logger.warn('Firestore write failed, but user account created:', firestoreError);
         // Auth account was created successfully, continue anyway
       }
       
-      console.log('Signup successful:', user.uid);
+      logger.log('Signup successful:', user.uid);
       return { success: true, user };
       
     } catch (error) {
-      console.error('Signup error:', error);
+      logger.error('Signup error:', error);
       
       // Handle specific Firebase errors
       let errorMessage = error.message;
@@ -106,10 +109,10 @@ export const AuthProvider = ({ children }) => {
     try {
       setError(null);
       await signOut(auth);
-      console.log('Logout successful');
+      logger.log('Logout successful');
       return { success: true };
     } catch (error) {
-      console.error('Logout error:', error);
+      logger.error('Logout error:', error);
       setError(error.message);
       return { success: false, error: error.message };
     }
@@ -127,9 +130,9 @@ export const AuthProvider = ({ children }) => {
         createdAt: new Date().toISOString(),
         lastUsernameChange: new Date().toISOString(),
       });
-      console.log('Missing user profile created for:', user.uid);
+      logger.log('Missing user profile created for:', user.uid);
     } catch (error) {
-      console.error('Error creating missing user profile:', error);
+      logger.error('Error creating missing user profile:', error);
     }
   };
 
@@ -148,15 +151,17 @@ export const AuthProvider = ({ children }) => {
         return;
       }
       
+      setUserOnline(currentUser.uid); // mark online
+      
       // If user logs in, start listening to their profile
-      console.log('User signed in, fetching profile for:', currentUser.uid);
+      logger.log('User signed in, fetching profile for:', currentUser.uid);
       unsubscribeProfile = listenToUserProfile(currentUser.uid, async (profile) => {
         if (profile) {
           setUserProfile(profile);
-          console.log('User profile updated:', profile?.username);
+          logger.log('User profile updated:', profile?.username);
         } else {
           // Profile doesn't exist, create it
-          console.log('User profile not found, creating one...');
+          logger.log('User profile not found, creating one...');
           await createMissingUserProfile(currentUser);
           // The listener will automatically pick up the new profile
         }
@@ -164,10 +169,21 @@ export const AuthProvider = ({ children }) => {
       });
     });
 
+    // ออฟไลน์เมื่อ app เข้า background
+    const appStateSub = AppState.addEventListener('change', (state) => {
+      if (!auth.currentUser) return;
+      if (state === 'background' || state === 'inactive') {
+        setUserOffline(auth.currentUser.uid);
+      } else if (state === 'active') {
+        setUserOnline(auth.currentUser.uid);
+      }
+    });
+
     // Cleanup subscriptions on unmount
     return () => {
       unsubscribeAuth();
       if (unsubscribeProfile) unsubscribeProfile();
+      appStateSub.remove();
     };
   }, []);
 

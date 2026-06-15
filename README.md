@@ -2,6 +2,108 @@
 
 โปรเจคแอปพลิเคชันแชท (ChatMunMun) ที่พัฒนาด้วย React Native และ Expo Framework สำหรับวิชา Cross-Platform Application Development with React Framework ปี 3
 
+![ChatMunMun Screenshot](./Screenshot_1781496552.png)
+
+---
+
+## 🚀 What's New — Renovation & New Features
+
+### 🏗️ Renovated: Project Architecture Restructure
+
+โปรเจคถูก refactor ใหม่จาก flat structure ไปเป็น `src/` architecture เพื่อให้ scalable มากขึ้น:
+
+**ก่อนหน้า (Old Structure)**
+```
+ChatMunMun/
+├── screens/
+├── contexts/
+├── services/
+└── assets/
+```
+
+**ใหม่ (New Structure)**
+```
+ChatMunMun/
+├── src/
+│   ├── screens/
+│   ├── components/
+│   ├── services/
+│   ├── contexts/
+│   ├── hooks/
+│   ├── utils/
+│   └── constants/
+└── assets/
+```
+
+---
+
+### ✨ New Features
+
+#### 📹 Video Call Feature (WebRTC)
+- เพิ่มระบบ **Video Call** แบบ Real-time ด้วย WebRTC (`react-native-webrtc`)
+- รองรับ **Peer-to-Peer** connection ผ่าน TURN/STUN servers (Metered)
+- หน้าจอ `CallScreen.js` ใหม่ทั้งหมด — รองรับโทรออก / รับสาย / วางสาย
+- มีปุ่ม **Mute** ไมค์ และ **Toggle Camera** ได้
+- รองรับ Permission Request สำหรับกล้องและไมค์บน Android
+- กดปุ่ม 📹 ที่ header ของ ChatScreen เพื่อโทรหาเพื่อนได้เลย
+
+#### 🎨 Design System — Theme Constants
+- ไฟล์ใหม่ `src/constants/theme.js` รวบรวม Design Token ทั้งหมด:
+  - `Colors` — ระบบสี Primary / Neutral / Semantic ที่สอดคล้องกันทั้งแอป
+  - `Typography` — ขนาด font มาตรฐาน xs → xxl
+  - `Radius` — ขนาด border radius มาตรฐาน
+  - `Spacing` — ระยะห่างมาตรฐาน xs → xxl
+- ทุก Screen และ Component ใช้ theme นี้แทนการ hardcode สี/ขนาด
+
+#### 🧩 Shared Components
+โฟลเดอร์ `src/components/` ใหม่ทั้งหมด:
+
+| Component | คำอธิบาย |
+|-----------|----------|
+| `Avatar.js` | แสดงรูปโปรไฟล์พร้อม fallback เป็นตัวอักษรย่อ |
+| `Button.js` | ปุ่มมาตรฐาน รองรับ loading state |
+| `Input.js` | Text input มาตรฐาน |
+| `LoadingSpinner.js` | Loading indicator |
+| `MessageTick.js` | แสดงสถานะข้อความ ✓ (sent) / ✓✓ (delivered/read) |
+| `SkeletonLoader.js` | Skeleton loading animation สำหรับรายการแชท |
+
+#### 🪝 Custom React Hooks
+โฟลเดอร์ `src/hooks/` ใหม่ทั้งหมด:
+
+| Hook | คำอธิบาย |
+|------|----------|
+| `useFriends.js` | จัดการ state รายชื่อเพื่อน |
+| `useMessages.js` | จัดการ state ข้อความใน Chat |
+| `useUserChats.js` | จัดการ state รายการ Chat ทั้งหมด |
+
+#### 🟢 Presence System (Online Status)
+- `src/services/presenceService.js` ใหม่ทั้งหมด
+- ระบบ **Online/Offline Status** แบบ Real-time
+- แสดง **"typing..."** เมื่อเพื่อนกำลังพิมพ์ข้อความ
+- แสดง **"last seen X ago"** เมื่อเพื่อนออฟไลน์
+- ตรวจจับการพิมพ์อัตโนมัติด้วย debounce (1.5 วินาที)
+
+#### 👫 Enhanced Friend System
+- `src/services/friendService.js` ใหม่ — จัดการเพื่อนแบบครบวงจร:
+  - ส่ง / ยกเลิก / ตอบรับ / ปฏิเสธ คำขอเป็นเพื่อน
+  - ฟัง Real-time รายชื่อเพื่อน
+  - ลบเพื่อนออกจากรายการ
+- ลบเพื่อนพร้อมลบ Chat ได้พร้อมกัน (Delete Chat + Remove Friend)
+
+#### 💬 Message Tick Status
+- ข้อความที่ส่งแสดงสถานะ ✓ sent → ✓✓ delivered → ✓✓ read (สีฟ้า)
+- ใช้ Component `MessageTick.js` ที่ใช้ซ้ำได้
+
+#### 🦴 Skeleton Loading
+- แทน spinner แบบเดิม ด้วย Skeleton animation บน ChatList
+- UX ดูเป็น professional มากขึ้น
+
+#### 🗑️ Edit Mode — Delete Chat
+- กดปุ่ม `···` ที่ header ของ ChatList เพื่อเข้า Edit Mode
+- ลบแชทและลบเพื่อนออกได้พร้อมกัน
+
+---
+
 ## ภาพรวมโปรเจค
 
 โปรเจคนี้เป็นแอปพลิเคชันแชทที่ใช้
@@ -12,6 +114,9 @@
 - **Firestore** - NoSQL Database สำหรับเก็บข้อมูลผู้ใช้และข้อความ
 - **React Navigation** - สำหรับจัดการ Navigation ระหว่างหน้าจอ
 - **AsyncStorage** - สำหรับเก็บข้อมูลในเครื่อง
+- **WebRTC** - สำหรับ Video Call แบบ Peer-to-Peer (**ใหม่**)
+
+---
 
 ## ฟีเจอร์หลัก
 
@@ -19,47 +124,80 @@
 
 💬 **ระบบแชท** - ส่งและรับข้อความแบบ Real-time กับเพื่อน
 
-👥 **ระบบเพื่อน** - ค้นหาเพื่อน ส่งคำขอเป็นเพื่อน และจัดการรายชื่อเพื่อน
+📹 **Video Call** - โทรวิดีโอ Real-time ด้วย WebRTC (**ใหม่**)
 
-📱 **UI/UX ที่สวยงาม** - ใช้ React Native Components และ Custom Styling
+🟢 **Online / Typing Status** - เห็นสถานะเพื่อนแบบ Real-time (**ใหม่**)
+
+✅ **Message Tick** - สถานะข้อความ sent/delivered/read (**ใหม่**)
+
+👥 **ระบบเพื่อน** - ค้นหาเพื่อน ส่งคำขอ จัดการรายชื่อเพื่อน ลบเพื่อนได้
+
+📱 **UI/UX ที่สวยงาม** - Design System ที่สอดคล้องกันทั้งแอป (**ปรับปรุงใหม่**)
+
+🦴 **Skeleton Loading** - Loading animation สวยงาม (**ใหม่**)
 
 🔄 **Real-time Updates** - ข้อมูลอัพเดทแบบ Real-time ด้วย Firestore
 
 📸 **Profile Management** - จัดการโปรไฟล์ผู้ใช้และรูปภาพ
 
+---
+
 ## โครงสร้างโปรเจค
 
 ```
 ChatMunMun/
-├── App.js                    # ไฟล์หลักของแอปพลิเคชัน
-├── app.json                  # การตั้งค่า Expo
-├── package.json              # Dependencies และ Scripts
+├── App.js                        # ไฟล์หลัก — Navigation + Auth routing
+├── index.js                      # Entry point
+├── package.json                  # Dependencies
+├── app.json                      # Expo config
 ├── config/
-│   └── firebaseConfig.js     # การตั้งค่า Firebase
-├── contexts/
-│   └── AuthContext.js        # Context สำหรับจัดการ Authentication
-├── screens/
-│   ├── WelcomeScreen.js      # หน้าจอต้อนรับ
-│   ├── LoginScreen.js        # หน้าจอเข้าสู่ระบบ
-│   ├── SignupScreen.js       # หน้าจอสมัครสมาชิก
-│   ├── ChatListScreen.js     # หน้าจอรายการแชท
-│   ├── ChatScreen.js         # หน้าจอแชท
-│   ├── AddFriendScreen.js    # หน้าจอเพิ่มเพื่อน
-│   └── ProfileScreen.js      # หน้าจอโปรไฟล์
-├── services/
-│   ├── chatService.js        # Service สำหรับจัดการแชท
-│   ├── defaultChatService.js # Service สำหรับแชทเริ่มต้น
-│   └── userService.js        # Service สำหรับจัดการผู้ใช้
+│   └── firebaseConfig.js         # Firebase config (ไม่ include ใน repo)
+├── src/
+│   ├── screens/
+│   │   ├── WelcomeScreen.js      # หน้าต้อนรับ
+│   │   ├── LoginScreen.js        # เข้าสู่ระบบ
+│   │   ├── SignupScreen.js       # สมัครสมาชิก
+│   │   ├── ChatListScreen.js     # รายการแชท + Bottom Nav
+│   │   ├── ChatScreen.js         # หน้าแชท + Presence + Video Call button
+│   │   ├── CallScreen.js         # Video Call (ใหม่)
+│   │   ├── AddFriendScreen.js    # ค้นหา/เพิ่มเพื่อน
+│   │   └── ProfileScreen.js      # โปรไฟล์ผู้ใช้
+│   ├── components/               # (ใหม่ทั้งหมด)
+│   │   ├── Avatar.js
+│   │   ├── Button.js
+│   │   ├── Input.js
+│   │   ├── LoadingSpinner.js
+│   │   ├── MessageTick.js
+│   │   └── SkeletonLoader.js
+│   ├── services/
+│   │   ├── chatService.js        # Real-time chat + read receipts
+│   │   ├── defaultChatService.js # Default chat (app intro)
+│   │   ├── userService.js        # User profile management
+│   │   ├── friendService.js      # Friend system (ใหม่)
+│   │   ├── presenceService.js    # Online/Typing status (ใหม่)
+│   │   └── callService.js        # WebRTC Video Call (ใหม่)
+│   ├── contexts/
+│   │   └── AuthContext.js        # Firebase Auth context
+│   ├── hooks/                    # (ใหม่ทั้งหมด)
+│   │   ├── useFriends.js
+│   │   ├── useMessages.js
+│   │   └── useUserChats.js
+│   ├── utils/
+│   │   └── logger.js             # Dev logger utility
+│   └── constants/
+│       └── theme.js              # Design tokens (ใหม่)
 └── assets/
-    ├── chatmunmun.png        # รูปภาพโลโก้
-    └── favicon.png           # รูปภาพไอคอน
+    ├── chatmunmun.png            # App logo
+    └── favicon.png               # App icon
 ```
+
+---
 
 ## การติดตั้งและรันโปรแกรม
 
 ### ข้อกำหนดระบบ
 
-- Node.js 16.x หรือสูงกว่า
+- Node.js 18.x หรือสูงกว่า
 - npm หรือ yarn
 - Expo CLI
 - Android Studio (สำหรับ Android) หรือ Xcode (สำหรับ iOS)
@@ -87,51 +225,38 @@ ChatMunMun/
    ```bash
    # รันบน Expo Go
    npm start
-   
-   # รันบน Android
+
+   # รันบน Android (ต้องใช้ dev client สำหรับ WebRTC)
    npm run android
-   
+
    # รันบน iOS
    npm run ios
-   
-   # รันบน Web
-   npm run web
    ```
 
-## วิธีการใช้งาน
+> **หมายเหตุ:** ฟีเจอร์ Video Call ต้องใช้ **Expo Dev Client** (ไม่รองรับบน Expo Go เพราะใช้ native module WebRTC)
 
-### 1. เริ่มต้นใช้งาน
-- เปิดแอปและสมัครสมาชิกใหม่หรือเข้าสู่ระบบ
-- กรอกข้อมูลอีเมล รหัสผ่าน และชื่อผู้ใช้
-
-### 2. จัดการเพื่อน
-- ไปที่หน้าจอ "Add Friends"
-- ค้นหาเพื่อนด้วยชื่อผู้ใช้
-- ส่งคำขอเป็นเพื่อนหรือตอบรับคำขอที่ได้รับ
-
-### 3. แชทกับเพื่อน
-- ไปที่หน้าจอ "Chats"
-- เลือกเพื่อนที่ต้องการแชท
-- ส่งข้อความและรับข้อความแบบ Real-time
-
-### 4. จัดการโปรไฟล์
-- ไปที่หน้าจอ "Profile"
-- แก้ไขข้อมูลส่วนตัวและรูปโปรไฟล์
+---
 
 ## Dependencies หลัก
 
 ```json
 {
-  "expo": "^54.0.7",
+  "expo": "~54.0.35",
   "react": "19.1.0",
-  "react-native": "0.81.4",
+  "react-native": "^0.81.5",
   "firebase": "^12.1.0",
   "@react-navigation/native": "^7.1.17",
   "@react-navigation/stack": "^7.4.7",
   "@react-native-async-storage/async-storage": "2.2.0",
-  "expo-image-picker": "~17.0.8"
+  "@expo/vector-icons": "^15.0.3",
+  "expo-image-picker": "~17.0.11",
+  "react-native-webrtc": "^124.0.7",
+  "@config-plugins/react-native-webrtc": "^15.0.1",
+  "expo-dev-client": "~6.0.21"
 }
 ```
+
+---
 
 ## ฟีเจอร์ที่พัฒนาแล้ว
 
@@ -145,21 +270,35 @@ ChatMunMun/
 - ส่งข้อความแบบ Real-time
 - รับข้อความแบบ Real-time
 - แสดงประวัติการแชท
-- UI แชทที่สวยงาม
+- **Message Tick Status** (sent / delivered / read) ✨ ใหม่
+- Mark as Read อัตโนมัติเมื่อเปิด Chat ✨ ใหม่
+
+### ✅ Video Call (ใหม่)
+- โทรวิดีโอ Real-time ด้วย WebRTC
+- Peer-to-Peer via TURN/STUN servers
+- Mute / Unmute ไมค์
+- Toggle Camera on/off
+- รองรับรับสาย/วางสาย
+
+### ✅ Presence System (ใหม่)
+- แสดงสถานะ Online/Offline Real-time
+- แสดง "typing..." เมื่อเพื่อนพิมพ์
+- แสดง "last seen X ago"
 
 ### ✅ Friend Management
 - ค้นหาเพื่อนด้วยชื่อผู้ใช้
 - ส่งคำขอเป็นเพื่อน
-- ตอบรับ/ปฏิเสธคำขอเป็นเพื่อน
-- จัดการรายชื่อเพื่อน
+- ตอบรับ/ปฏิเสธ/ยกเลิกคำขอ
+- **ลบเพื่อนพร้อมลบ Chat** ✨ ใหม่
 
-### ✅ User Interface
-- หน้าจอต้อนรับ
-- หน้าจอเข้าสู่ระบบ/สมัครสมาชิก
-- หน้าจอรายการแชท
-- หน้าจอแชท
-- หน้าจอเพิ่มเพื่อน
-- หน้าจอโปรไฟล์
+### ✅ User Interface (ปรับปรุงใหม่)
+- Design System ด้วย Theme Constants
+- Skeleton Loading Animation
+- Shared Components (Avatar, Button, Input, MessageTick)
+- Bottom Navigation Bar
+- Edit Mode สำหรับลบแชท
+
+---
 
 ## การพัฒนา
 
@@ -168,9 +307,12 @@ ChatMunMun/
 ### เทคโนโลยีที่ใช้
 - **Frontend**: React Native, Expo
 - **Backend**: Firebase (Authentication, Firestore)
-- **State Management**: React Context API
+- **Real-time Communication**: WebRTC (react-native-webrtc)
+- **State Management**: React Context API + Custom Hooks
 - **Navigation**: React Navigation
-- **Styling**: React Native StyleSheet
+- **Styling**: React Native StyleSheet + Design Token System
+
+---
 
 ## หมายเหตุ
 
@@ -178,7 +320,10 @@ ChatMunMun/
 - ข้อมูลที่บันทึกจะถูกเก็บใน Firebase Firestore database
 - ระบบล็อกอินใช้ Firebase Authentication
 - รองรับการอัพโหลดรูปภาพโปรไฟล์
-- ใช้ Expo สำหรับการพัฒนาและ deploy
+- ใช้ Expo Dev Client (ไม่ใช่ Expo Go) สำหรับฟีเจอร์ Video Call
+- ไม่ include ไฟล์ `config/firebaseConfig.js` ใน repository (ต้องตั้งค่าเอง)
+
+---
 
 ## ผู้พัฒนา
 
@@ -186,6 +331,8 @@ ChatMunMun/
 ปีการศึกษา: 2568  
 มหาวิทยาลัยเทคโนโลยีมหานคร  
 วิชา: Cross-Platform Application Development with React Framework
+
+---
 
 ## License
 

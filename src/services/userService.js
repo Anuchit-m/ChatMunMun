@@ -1,5 +1,6 @@
-import {doc, onSnapshot, updateDoc, serverTimestamp} from 'firebase/firestore';
-import { db } from '../config/firebaseConfig';
+import {doc, onSnapshot, updateDoc, serverTimestamp, getDoc, collection, query, where, getDocs} from 'firebase/firestore';
+import { db } from '../../config/firebaseConfig';
+import logger from '../utils/logger';
 
 /**
  * อัปเดตแบบะเรียลไทม์ไปยังโปรไฟล์ของผู้ใช้
@@ -16,16 +17,16 @@ export const listenToUserProfile = (uid, callback) => {
             if (doc.exists()) {
                 callback({id: doc.id, ...doc.data()});
             } else {
-                console.warn(`User profile not found for uid: ${uid}`);
+                logger.warn(`User profile not found for uid: ${uid}`);
                 callback(null);
             }
         }, (error) => {
-            console.error('Error listening to user profile:', error);
+            logger.error('Error listening to user profile:', error);
             callback(null);
         });
         return unsubscribe;
     } catch (error) {
-        console.error('Error setting up user profile listener:', error);
+        logger.error('Error setting up user profile listener:', error);
         return () => {};
     }
 };
@@ -41,9 +42,9 @@ export const updateUserProfile = async (uid, data) => {
     try{
         const userRef = doc(db, 'users', uid);
         await updateDoc(userRef, data);
-        console.log('User profile updated successfully');
+        logger.log('User profile updated successfully');
     }catch(error){
-        console.error('Error updating user profile:', error);
+        logger.error('Error updating user profile:', error);
         throw error;
     }
 };
@@ -58,7 +59,7 @@ export const uploadImageToImgBB = async (imageUri) => {
     const apiKey = 'a0aa47d9f4e214f369dbfb8760f5cd2c';
 
     if (apiKey === 'IMGBB_API_KEY') {
-        console.error('ImgBB API key is not set');
+        logger.error('ImgBB API key is not set');
         alert('ImgBB API key is not set');
         return null;
     }
@@ -83,14 +84,68 @@ export const uploadImageToImgBB = async (imageUri) => {
         const json = await response.json();
 
         if(json.success && json.data && json.data.url){
-            console.log('Image uploaded successfully to ImgBB',json.data.url);
+            logger.log('Image uploaded successfully to ImgBB',json.data.url);
             return json.data.url;
         }else{
             throw new Error(json.error.message || 'Failed to upload image to ImgBB');
         }
     }catch(error){
-        console.error("ImgBB Upload Error:", error);
+        logger.error("ImgBB Upload Error:", error);
         alert('Image Upload Failed' + error.message);
         return null;
     }
+};
+
+// Search users by username
+export const searchUsersByUsername = async (username, currentUserId) => {
+  try {
+    const usersRef = collection(db, 'users');
+    const q = query(
+      usersRef,
+      where('username', '>=', username),
+      where('username', '<=', username + '\uf8ff')
+    );
+
+    const snapshot = await getDocs(q);
+    const users = [];
+    
+    snapshot.forEach((doc) => {
+      const userData = doc.data();
+      // ไม่แสดงตัวเองในผลการค้นหา
+      if (doc.id !== currentUserId) {
+        users.push({
+          id: doc.id,
+          uid: doc.id,
+          username: userData.username,
+          displayName: userData.displayName,
+          profileImageUrl: userData.profileImageUrl,
+          email: userData.email
+        });
+      }
+    });
+
+    return users;
+  } catch (error) {
+    logger.error('Error searching users:', error);
+    return [];
+  }
+};
+
+// Get user info by ID
+export const getUserInfo = async (userId) => {
+  try {
+    const userRef = doc(db, 'users', userId);
+    const userDoc = await getDoc(userRef);
+    
+    if (userDoc.exists()) {
+      return {
+        id: userDoc.id,
+        ...userDoc.data()
+      };
+    }
+    return null;
+  } catch (error) {
+    logger.error('Error getting user info:', error);
+    return null;
+  }
 };

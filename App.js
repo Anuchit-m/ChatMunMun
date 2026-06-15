@@ -1,14 +1,15 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
-import { AuthProvider, useAuth } from './contexts/AuthContext';
-import WelcomeScreen from './screens/WelcomeScreen';
-import LoginScreen from './screens/LoginScreen';
-import SignupScreen from './screens/SignupScreen';
-import ChatListScreen from './screens/ChatListScreen';
-import ChatScreen from './screens/ChatScreen';
-import AddFriendScreen from './screens/AddFriendScreen';
-import ProfileScreen from './screens/ProfileScreen';
+import { AuthProvider, useAuth } from './src/contexts/AuthContext';
+import WelcomeScreen from './src/screens/WelcomeScreen';
+import LoginScreen from './src/screens/LoginScreen';
+import SignupScreen from './src/screens/SignupScreen';
+import ChatListScreen from './src/screens/ChatListScreen';
+import ChatScreen from './src/screens/ChatScreen';
+import CallScreen from './src/screens/CallScreen';
+import AddFriendScreen from './src/screens/AddFriendScreen';
+import ProfileScreen from './src/screens/ProfileScreen';
 import { ActivityIndicator, View } from 'react-native';
 
 const Stack = createStackNavigator();
@@ -38,6 +39,7 @@ function AppNavigator() {
           <>
             <Stack.Screen name="ChatList" component={ChatListScreen} />
             <Stack.Screen name="Chat" component={ChatScreen} />
+            <Stack.Screen name="Call" component={CallScreen} options={{ headerShown: false }} />
             <Stack.Screen name="AddFriend" component={AddFriendScreen} />
             <Stack.Screen name="Profile" component={ProfileScreen} />
           </>

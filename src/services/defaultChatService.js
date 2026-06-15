@@ -3,7 +3,7 @@ export const getDefaultChat = () => {
   return {
     id: 'default_chat_app',
     name: 'Chat App',
-    avatar: require('../assets/chatmunmun.png'), // ใช้ require สำหรับ local image
+    avatar: require('../../assets/chatmunmun.png'), // ใช้ require สำหรับ local image
     lastMessage: 'Welcome to ChatMunMun!',
     time: 'now',
     isDefault: true,
