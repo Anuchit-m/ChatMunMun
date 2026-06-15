@@ -55,10 +55,11 @@ export const updateUserProfile = async (uid, data) => {
  * @returns {Promise<string|null>} - URL ของรูปภาพที่อัปโหลด หรือ null ถ้าเกิดข้อผิดพลาด
  */
 export const uploadImageToImgBB = async (imageUri) => {
-// API
-    const apiKey = 'a0aa47d9f4e214f369dbfb8760f5cd2c';
+// ⚠️ Replace with your own ImgBB API key from https://imgbb.com/
+// Do NOT commit your real API key to a public repository
+    const apiKey = 'YOUR_IMGBB_API_KEY_HERE';
 
-    if (apiKey === 'IMGBB_API_KEY') {
+    if (apiKey === 'YOUR_IMGBB_API_KEY_HERE') {
         logger.error('ImgBB API key is not set');
         alert('ImgBB API key is not set');
         return null;
